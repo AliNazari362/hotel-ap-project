@@ -1,0 +1,100 @@
+add-hotel#admin|AdminPass|H001|Grand Palace Hotel|Tehran|5|120|Tehran,Vali-Asr Ave
+add-hotel#admin|AdminPass|H002|Seaside Resort|Kish|4|80|Kish,Beach
+add-guest#admin|AdminPass|G001|GuestPass|Ali|Ahmadi|0012345678|09121234567|Iranian
+add-guest#admin|AdminPass|G002|Guest2Pass|Alireza|Karimi|0012345679|09121234568|Iranian
+add-guest#admin|AdminPass|G001|AnotherPass|Duplicate|Guest|123|0912|Iranian
+add-guest#G001|GuestPass|G003|Bad|No|Perm|123|0912|Iranian
+edit-guest#admin|WrongPass|G001|NewPass|-|-|-|09129876543|-
+edit-guest#admin|AdminPass|G001|NewPass|-|Ahmadi-Nia|-|09129876543|-
+edit-guest#admin|AdminPass|G404|NewPass|-|-|-|09129876543|-
+remove-guest#admin|AdminPass|G002
+remove-guest#admin|AdminPass|G002
+add-staff#admin|AdminPass|ST001|StaffPass|Sara|Karimi|0098765432|1370|Tehran,Azadi|receptionist|H001
+add-staff#admin|AdminPass|MG001|ManPass|Reza|Hosseini|0076543210|1365|Tehran,Jordan|manager|H001
+add-staff#admin|AdminPass|MG002|Man2Pass|Nima|Farhadi|008|1368|Kish|manager|H002
+add-staff#admin|AdminPass|ST001|OtherPass|Duplicate|Staff|009|1371|Tehran|receptionist|H001
+add-staff#admin|AdminPass|G001|DupUser|Dup|GuestId|009|1371|Tehran|receptionist|H001
+add-staff#admin|AdminPass|ST404|StaffPass|No|Hotel|009|1370|Tehran|receptionist|H404
+edit-staff#admin|AdminPass|ST001|NewStaffPass|-|Karimi-Nia|-|-|Tehran,Azadi
+edit-staff#admin|AdminPass|MG001|-|Reza2|-|-|-|Tehran,Jordan
+edit-staff#admin|AdminPass|ST404|-|-|Nope|-|-|Nowhere
+remove-staff#admin|WrongPass|ST001
+remove-staff#admin|AdminPass|ST001
+remove-staff#admin|AdminPass|ST001
+remove-staff#G001|NewPass|MG001
+edit-guest#G001|NewPass|G001|-|Ali2|-|-|-|-
+remove-guest#admin|WrongPass|G001
+remove-guest#G001|NewPass|G001
+edit-staff#admin|WrongPass|MG001|-|Reza3|-|-|-|Tehran
+edit-staff#G001|NewPass|MG001|-|Reza3|-|-|-|Tehran
+add-staff#ghost-admin|AdminPass|ST999|Pass|Ghost|Staff|000|1370|Nowhere|receptionist|H001
+remove-staff#ghost-admin|AdminPass|MG001
+add-guest#missing-admin-1|pass|PADG1|p|Pad|Guest|n|t|Nowhere
+add-guest#admin|BadPass|PADG2|p|Pad|Guest|n|t|Nowhere
+edit-guest#admin|BadPass|G001|-|-|-|-|-|-
+remove-guest#admin|BadPass|G001
+add-staff#admin|BadPass|PADST5|Pass|Pad|Staff|n|1370|Addr|receptionist|H001
+edit-staff#admin|BadPass|MG001|-|-|-|-|-|-
+remove-staff#missing-admin-7|pass|MG001
+add-hotel#admin|WrongPass|PADH8|Pad Hotel|Nowhere|1|1|Addr
+add-guest#missing-admin-9|pass|PADG9|p|Pad|Guest|n|t|Nowhere
+add-guest#admin|BadPass|PADG10|p|Pad|Guest|n|t|Nowhere
+edit-guest#admin|BadPass|G001|-|-|-|-|-|-
+remove-guest#admin|BadPass|G001
+add-staff#admin|BadPass|PADST13|Pass|Pad|Staff|n|1370|Addr|receptionist|H001
+edit-staff#admin|BadPass|MG001|-|-|-|-|-|-
+remove-staff#missing-admin-15|pass|MG001
+add-hotel#admin|WrongPass|PADH16|Pad Hotel|Nowhere|1|1|Addr
+add-guest#missing-admin-17|pass|PADG17|p|Pad|Guest|n|t|Nowhere
+add-guest#admin|BadPass|PADG18|p|Pad|Guest|n|t|Nowhere
+edit-guest#admin|BadPass|G001|-|-|-|-|-|-
+remove-guest#admin|BadPass|G001
+add-staff#admin|BadPass|PADST21|Pass|Pad|Staff|n|1370|Addr|receptionist|H001
+edit-staff#admin|BadPass|MG001|-|-|-|-|-|-
+remove-staff#missing-admin-23|pass|MG001
+add-hotel#admin|WrongPass|PADH24|Pad Hotel|Nowhere|1|1|Addr
+add-guest#missing-admin-25|pass|PADG25|p|Pad|Guest|n|t|Nowhere
+add-guest#admin|BadPass|PADG26|p|Pad|Guest|n|t|Nowhere
+edit-guest#admin|BadPass|G001|-|-|-|-|-|-
+remove-guest#admin|BadPass|G001
+add-staff#admin|BadPass|PADST29|Pass|Pad|Staff|n|1370|Addr|receptionist|H001
+edit-staff#admin|BadPass|MG001|-|-|-|-|-|-
+remove-staff#missing-admin-31|pass|MG001
+add-hotel#admin|WrongPass|PADH32|Pad Hotel|Nowhere|1|1|Addr
+add-guest#missing-admin-33|pass|PADG33|p|Pad|Guest|n|t|Nowhere
+add-guest#admin|BadPass|PADG34|p|Pad|Guest|n|t|Nowhere
+edit-guest#admin|BadPass|G001|-|-|-|-|-|-
+remove-guest#admin|BadPass|G001
+add-staff#admin|BadPass|PADST37|Pass|Pad|Staff|n|1370|Addr|receptionist|H001
+edit-staff#admin|BadPass|MG001|-|-|-|-|-|-
+remove-staff#missing-admin-39|pass|MG001
+add-hotel#admin|WrongPass|PADH40|Pad Hotel|Nowhere|1|1|Addr
+add-guest#missing-admin-41|pass|PADG41|p|Pad|Guest|n|t|Nowhere
+add-guest#admin|BadPass|PADG42|p|Pad|Guest|n|t|Nowhere
+edit-guest#admin|BadPass|G001|-|-|-|-|-|-
+remove-guest#admin|BadPass|G001
+add-staff#admin|BadPass|PADST45|Pass|Pad|Staff|n|1370|Addr|receptionist|H001
+edit-staff#admin|BadPass|MG001|-|-|-|-|-|-
+remove-staff#missing-admin-47|pass|MG001
+add-hotel#admin|WrongPass|PADH48|Pad Hotel|Nowhere|1|1|Addr
+add-guest#missing-admin-49|pass|PADG49|p|Pad|Guest|n|t|Nowhere
+add-guest#admin|BadPass|PADG50|p|Pad|Guest|n|t|Nowhere
+edit-guest#admin|BadPass|G001|-|-|-|-|-|-
+remove-guest#admin|BadPass|G001
+add-staff#admin|BadPass|PADST53|Pass|Pad|Staff|n|1370|Addr|receptionist|H001
+edit-staff#admin|BadPass|MG001|-|-|-|-|-|-
+remove-staff#missing-admin-55|pass|MG001
+add-hotel#admin|WrongPass|PADH56|Pad Hotel|Nowhere|1|1|Addr
+add-guest#missing-admin-57|pass|PADG57|p|Pad|Guest|n|t|Nowhere
+add-guest#admin|BadPass|PADG58|p|Pad|Guest|n|t|Nowhere
+edit-guest#admin|BadPass|G001|-|-|-|-|-|-
+remove-guest#admin|BadPass|G001
+add-staff#admin|BadPass|PADST61|Pass|Pad|Staff|n|1370|Addr|receptionist|H001
+edit-staff#admin|BadPass|MG001|-|-|-|-|-|-
+remove-staff#missing-admin-63|pass|MG001
+add-hotel#admin|WrongPass|PADH64|Pad Hotel|Nowhere|1|1|Addr
+add-guest#missing-admin-65|pass|PADG65|p|Pad|Guest|n|t|Nowhere
+add-guest#admin|BadPass|PADG66|p|Pad|Guest|n|t|Nowhere
+edit-guest#admin|BadPass|G001|-|-|-|-|-|-
+remove-guest#admin|BadPass|G001
+finish

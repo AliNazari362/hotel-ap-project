@@ -1,0 +1,100 @@
+add-hotel#root|AdminPass|H001|Bad Hotel|Tehran|5|10|Nowhere
+add-hotel#admin|WrongPass|H001|Bad Hotel|Tehran|5|10|Nowhere
+add-hotel#admin|AdminPass|H001|Grand Palace Hotel|Tehran|5|120|Tehran,Vali-Asr Ave
+add-hotel#admin|AdminPass|H001|Duplicate Hotel|Tehran|4|30|Tehran
+add-hotel#admin|AdminPass|H002|Seaside Resort|Kish|4|80|Kish,Beach
+add-room-category#admin|AdminPass|RC001|Suite|Luxury suite with panoramic view
+add-room-category#admin|AdminPass|RC002|Standard|null
+add-room-category#admin|AdminPass|RC001|Suite Again|null
+add-staff#admin|AdminPass|MG001|ManPass|Reza|Hosseini|0076543210|1365|Tehran,Jordan|manager|H001
+add-staff#admin|AdminPass|MG002|Man2Pass|Nima|Farhadi|008|1368|Kish|manager|H002
+add-service#MG001|ManPass|S010|Tiny Cafe|restaurant|100000|08:00|20:00|H001
+edit-service#MG001|ManPass|S010|H001|Tiny Cafe Plus|-|120000|-|-
+remove-service#MG001|ManPass|S010|H001
+add-room#NOUSER|x|R001|101|2|2500000|RC001|H001
+add-room#MG001|BadPass|R001|101|2|2500000|RC001|H001
+add-room#MG001|ManPass|R001|101|2|2500000|RC001|H001
+add-room#MG001|ManPass|R001|102|2|2600000|RC001|H001
+add-room#MG002|Man2Pass|R001|201|2|1800000|RC001|H002
+add-room#MG001|ManPass|R002|102|1|1500000|null|H001
+add-room#MG001|ManPass|R003|103|3|2000000|RC404|H001
+add-room#MG001|ManPass|R003|103|3|2000000|RC001|H404
+add-room#MG001|ManPass|R003|103|3|2000000|RC001|H002
+edit-room#MG001|ManPass|R001|H001|-|-|3000000|-
+edit-room#MG001|ManPass|R001|H001|111|3|-|RC002
+edit-room#MG001|BadPass|R001|H001|-|-|3100000|-
+edit-room#MG001|ManPass|R404|H001|-|-|3000000|-
+edit-room#MG002|Man2Pass|R001|H001|-|-|3000000|-
+remove-room#MG001|BadPass|R001|H001
+remove-room#MG001|ManPass|R002|H001
+remove-room#MG001|ManPass|R002|H001
+add-service#NOUSER|x|S000|Ghost Service|spa|100000|08:00|20:00|H001
+add-service#MG001|BadPass|S000|Ghost Service|spa|100000|08:00|20:00|H001
+add-service#MG001|ManPass|S000|Ghost Service|spa|100000|08:00|20:00|H404
+add-service#MG001|ManPass|S001|Main Restaurant|restaurant|350000|07:00|23:00|H001
+add-service#MG001|ManPass|S002|Conference Hall|conference|500000|08:00|22:00|H001
+add-service#MG001|ManPass|S001|Duplicate Restaurant|restaurant|350000|07:00|23:00|H001
+edit-service#MG001|ManPass|S404|H001|-|-|400000|-|-
+edit-service#MG001|BadPass|S001|H001|-|-|400000|-|-
+edit-service#MG001|ManPass|S001|H001|-|-|400000|-|-
+edit-service#MG001|ManPass|S001|H001|Lobby Restaurant|restaurant|-|06:00|23:30
+remove-service#MG001|ManPass|S404|H001
+remove-service#MG002|Man2Pass|S001|H001
+remove-service#MG001|BadPass|S001|H001
+remove-service#MG001|ManPass|S001|H001
+add-room-category#missing-user-1|pass|PADRC1|Pad|null
+add-room#NOUSER|x|PADR2|92|1|100000|null|H001
+add-room#MG001|BadPass|PADR3|93|1|100000|null|H001
+edit-room#MG001|BadPass|R001|H001|-|-|100000|-
+remove-room#MG001|BadPass|R001|H001
+add-service#MG001|BadPass|PADS6|Pad Service|spa|100000|08:00|20:00|H001
+remove-service#MG001|BadPass|S002|H001
+add-hotel#admin|WrongPass|PADH8|Pad Hotel|Nowhere|1|1|Addr
+add-room-category#missing-user-9|pass|PADRC9|Pad|null
+add-room#NOUSER|x|PADR10|910|1|100000|null|H001
+add-room#MG001|BadPass|PADR11|911|1|100000|null|H001
+edit-room#MG001|BadPass|R001|H001|-|-|100000|-
+remove-room#MG001|BadPass|R001|H001
+add-service#MG001|BadPass|PADS14|Pad Service|spa|100000|08:00|20:00|H001
+remove-service#MG001|BadPass|S002|H001
+add-hotel#admin|WrongPass|PADH16|Pad Hotel|Nowhere|1|1|Addr
+add-room-category#missing-user-17|pass|PADRC17|Pad|null
+add-room#NOUSER|x|PADR18|918|1|100000|null|H001
+add-room#MG001|BadPass|PADR19|919|1|100000|null|H001
+edit-room#MG001|BadPass|R001|H001|-|-|100000|-
+remove-room#MG001|BadPass|R001|H001
+add-service#MG001|BadPass|PADS22|Pad Service|spa|100000|08:00|20:00|H001
+remove-service#MG001|BadPass|S002|H001
+add-hotel#admin|WrongPass|PADH24|Pad Hotel|Nowhere|1|1|Addr
+add-room-category#missing-user-25|pass|PADRC25|Pad|null
+add-room#NOUSER|x|PADR26|926|1|100000|null|H001
+add-room#MG001|BadPass|PADR27|927|1|100000|null|H001
+edit-room#MG001|BadPass|R001|H001|-|-|100000|-
+remove-room#MG001|BadPass|R001|H001
+add-service#MG001|BadPass|PADS30|Pad Service|spa|100000|08:00|20:00|H001
+remove-service#MG001|BadPass|S002|H001
+add-hotel#admin|WrongPass|PADH32|Pad Hotel|Nowhere|1|1|Addr
+add-room-category#missing-user-33|pass|PADRC33|Pad|null
+add-room#NOUSER|x|PADR34|934|1|100000|null|H001
+add-room#MG001|BadPass|PADR35|935|1|100000|null|H001
+edit-room#MG001|BadPass|R001|H001|-|-|100000|-
+remove-room#MG001|BadPass|R001|H001
+add-service#MG001|BadPass|PADS38|Pad Service|spa|100000|08:00|20:00|H001
+remove-service#MG001|BadPass|S002|H001
+add-hotel#admin|WrongPass|PADH40|Pad Hotel|Nowhere|1|1|Addr
+add-room-category#missing-user-41|pass|PADRC41|Pad|null
+add-room#NOUSER|x|PADR42|942|1|100000|null|H001
+add-room#MG001|BadPass|PADR43|943|1|100000|null|H001
+edit-room#MG001|BadPass|R001|H001|-|-|100000|-
+remove-room#MG001|BadPass|R001|H001
+add-service#MG001|BadPass|PADS46|Pad Service|spa|100000|08:00|20:00|H001
+remove-service#MG001|BadPass|S002|H001
+add-hotel#admin|WrongPass|PADH48|Pad Hotel|Nowhere|1|1|Addr
+add-room-category#missing-user-49|pass|PADRC49|Pad|null
+add-room#NOUSER|x|PADR50|950|1|100000|null|H001
+add-room#MG001|BadPass|PADR51|951|1|100000|null|H001
+edit-room#MG001|BadPass|R001|H001|-|-|100000|-
+remove-room#MG001|BadPass|R001|H001
+add-service#MG001|BadPass|PADS54|Pad Service|spa|100000|08:00|20:00|H001
+remove-service#MG001|BadPass|S002|H001
+finish
