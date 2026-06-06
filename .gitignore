@@ -1,6 +1,22 @@
-.idea
-.result
-.tmp
-.vs-code
+# IDE
+.idea/
+.vscode/
 
-out
+# Build outputs
+out/
+dist/
+build/
+bin/
+obj/
+
+# Temp files
+.tmp/
+temp/
+*.tmp
+
+# Logs
+*.log
+logs/
+
+# Dependencies
+packages/
