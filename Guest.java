@@ -5,50 +5,24 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-class TransactionLog {
-    private int amount;
-    private LocalDateTime dateTime;
-    private String type;
+public class Guest extends Person {
 
-    TransactionLog(int amount, LocalDateTime dateTime, String type) {
-        this.amount = amount;
-        this.dateTime = dateTime;
-        this.type = type;
-    }
-
-    @Override
-    public String toString() {
-        return dateTime.toLocalDate() + " " + dateTime.toLocalTime() +
-                " " + type + " = " + amount;
-    }
-}
-
-public class Guest {
-
-    private String userId;
-    private String pass;
-    private String firstName;
-    private String lastName;
-    private String codeNumber;
     private String phoneNumber;
     private String nationality;
     private int credit;
+    private Resource currentResource;
+
     private HashMap<Integer, Reserve> reserves;
     private ArrayList<Service> services;
-    private Room currentRoom;
-    private ArrayList<TransactionLog> transactions;
+    private ArrayList<Transaction> transactions;
 
     public Guest(
             String userId, String pass,
             String firstName, String lastName,
-            String codeNumber, String phoneNumber,
-            String nationality) {
+            String nationalCode, String phoneNumber,
+            String nationality, UserType userType) {
 
-        this.userId = userId;
-        this.pass = pass;
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.codeNumber = codeNumber;
+        super(userId, pass, firstName, lastName, nationalCode, userType);
         this.phoneNumber = phoneNumber;
         this.nationality = nationality;
         this.credit = 0;
@@ -57,40 +31,8 @@ public class Guest {
         this.transactions = new ArrayList<>();
     }
 
-    public String getUserId() {
-        return userId;
-    }
-
-    public boolean isActiveReserveExist() {
-        return activeReservesLen() > 0;
-    }
-
-    public boolean isPaymentDone() {
-        return credit >= 0;
-    }
-
     public void setCredit(int credit) {
         this.credit = credit;
-    }
-
-    public int getCredit() {
-        return credit;
-    }
-
-    public void setPass(String pass) {
-        this.pass = pass;
-    }
-
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
-    public void setCodeNumber(String codeNumber) {
-        this.codeNumber = codeNumber;
     }
 
     public void setPhoneNumber(String phoneNumber) {
@@ -101,11 +43,11 @@ public class Guest {
         this.nationality = nationality;
     }
 
-    public boolean verifyPass(String pass) {
-        return this.pass.equals(pass);
+    public int getCredit() {
+        return credit;
     }
 
-    private int activeReservesLen() {
+    public int activeReservesLen() {
         int activeReserves = 0;
         for (Reserve reserve : reserves.values()) {
             if (reserve.isActive() && reserve.isDone())
@@ -114,122 +56,131 @@ public class Guest {
         return activeReserves;
     }
 
-    public void setCurrentRoom(Room currentRoom) {
-        this.currentRoom = currentRoom;
-    }
-
-    public Room getCurrentRoom() {
-        return currentRoom;
-    }
-
-    public String getName() {
-        return firstName + " " + lastName;
-    }
-
-    private ArrayList<LocalDate> checkDateIsValid(String startDateStr, String endDateStr, String createdDateStr) {
+    private HashMap<String, LocalDate> prepareDate(String startDateStr, String endDateStr, String createdDateStr) {
         LocalDate createdDate = LocalDate.parse(createdDateStr);
         LocalDate startDate = LocalDate.parse(startDateStr);
         LocalDate endDate = LocalDate.parse(endDateStr);
 
-        if (createdDate.compareTo(startDate) > 0 || startDate.compareTo(endDate) > 0)
-            return null;
+        LocalDateTime startDateTime = startDate.atStartOfDay();
+        LocalDateTime endDateTime = endDate.atStartOfDay();
+        if (Duration.between(startDateTime, endDateTime).compareTo(Duration.ofDays(1)) < 0) return null;
+        if (createdDate.isAfter(startDate) || startDate.isAfter(endDate)) return null;
 
-        ArrayList<LocalDate> localDates = new ArrayList<>();
-        localDates.add(createdDate);
-        localDates.add(startDate);
-        localDates.add(endDate);
+        HashMap<String, LocalDate> localDates = new HashMap<>();
+        localDates.put("created-date", createdDate);
+        localDates.put("start-date", startDate);
+        localDates.put("end-date", endDate);
 
         return localDates;
     }
 
-    public String reserve(String[] parts, Hotel hotel) {
-        String roomId = parts[3];
-        if (!hotel.isRoomExist(roomId)) return "not-found";
-        Room room = hotel.getRoom(roomId);
-        if (isPaymentDone() && activeReservesLen() < 3) {
-            ArrayList<LocalDate> localDates = checkDateIsValid(parts[4], parts[5], parts[6]);
-            if (localDates == null || room.isReservesOverlap(localDates.get(1), localDates.get(2)))
-                return "not-allowed";
+    public String reserve(
+            String startDate, String endDate, String createdDate,
+            String reserveTime, Reservable reservableResource) {
+        if (credit >= 0 && activeReservesLen() < 3) {
+            HashMap<String, LocalDate> localDates = prepareDate(startDate, endDate, createdDate);
+            if (localDates == null || reservableResource.isReservesOverlap(
+                    localDates.get("start-date"), localDates.get("end-date")))
+                return "" + Response.NOT_ALLOWED;
 
-            LocalDateTime startDateTime = localDates.get(1).atStartOfDay();
-            LocalDateTime endDateTime = localDates.get(2).atStartOfDay();
-            if (Duration.between(startDateTime, endDateTime).compareTo(Duration.ofDays(1)) < 0)
-                return "not-allowed";
-
-            Reserve reserve = new Reserve(this, room, localDates.get(1), localDates.get(2), localDates.get(0), parts[7]);
+            Reserve reserve = new Reserve(
+                    this, reservableResource, localDates.get("start-date"), localDates.get("end-date"),
+                    localDates.get("created-date"), reserveTime);
             reserves.put(reserve.getReserveId(), reserve);
-            room.addReserve(reserve);
-            return "success " + reserve.getReserveId();
+            reservableResource.addReserve(reserve);
+            return Response.SUCCESS + " " + reserve.getReserveId();
 
-        } else return "not-allowed";
+        } else return "" + Response.NOT_ALLOWED;
     }
 
-    public String cancelReserve(String[] parts) {
-        int reserveId = Integer.parseInt(parts[2]);
-        Reserve reserve = reserves.get(reserveId);
-        if (reserve == null) return "not-found";
-        if (!reserve.isActive() || reserve.isDone()) return "not-allowed";
+    public String cancelReserve(String reserveId, String cancelDate, String cancelTime) {
+        Reserve reserve = reserves.get(Integer.parseInt(reserveId));
+        if (reserve == null) return "" + Response.NOT_FOUND;
+        if (!reserve.isActive() || reserve.isDone()) return "" + Response.NOT_ALLOWED;
 
         reserve.setActive(false);
-        int resultOfCanceling = reserve.cancel(parts[3], parts[4]);
-        if (resultOfCanceling > 0) {
-            credit -= resultOfCanceling;
-            return "" + resultOfCanceling;
-        } else return "success";
-    }
-
-    public String pay(String[] parts) {
-        int cost = Integer.parseInt(parts[2]);
-        if (cost <= 0) return "not-allowed";
-        this.credit += cost;
-        LocalDateTime dateTime = LocalDateTime.of(LocalDate.parse(parts[3]), LocalTime.parse(parts[4]));
-        transactions.add(new TransactionLog(cost, dateTime, "Pay"));
-        return "success";
-    }
-
-    public String viewBalance() {
-        StringBuilder details = new StringBuilder();
-        for (int i = 0; i < transactions.size(); i++) {
-            details.append(transactions.get(i));
-            if (i != transactions.size() - 1) details.append("\n");
+        int payment = reserve.calculateCost(cancelDate, cancelTime);
+        if (payment > 0) {
+            credit -= payment;
+            transactions.add(new Transaction(payment, cancelDate, cancelTime,
+                    TransactionType.Cancellation_Penalty));
+            return "" + payment;
+        } else {
+            return "" + Response.SUCCESS;
         }
-        return credit + "\n" + details;
     }
 
-    public String useService(String[] parts, Hotel hotel) {
-        ServiceCategory serviceCategory = hotel.getServiceCategory(parts[3]);
-        if (serviceCategory == null) return "not-found";
+    public Response buyTimeshare(String timeshareDate, Timeshare timeshare) {
+        int cost = timeshare.getValue();
+        if (credit >= cost && timeshare.isUsable()) {
+            timeshare.setTimeshareDate(LocalDate.parse(timeshareDate));
+            timeshare.setCurrentGuest(this);
+            timeshare.setUsable(false);
 
-        int time = Integer.parseInt(parts[4]);
-        LocalDate dateService = LocalDate.parse(parts[5]);
-        LocalTime timeService = LocalTime.parse(parts[6]);
-        LocalDateTime dateTimeService = LocalDateTime.of(dateService, timeService);
+            this.credit -= cost;
+            transactions.add(new Transaction(cost, timeshareDate, "12:00", TransactionType.Timeshare_Bill));
+            return Response.SUCCESS;
+        } else
+            return Response.NOT_ALLOWED;
+    }
 
-        if (currentRoom == null || !currentRoom.getHotelId().equals(hotel.getId())
-                || time > 4 || time < 1 || !serviceCategory.timeValidation(timeService))
-            return "not-allowed";
+    public void setCurrentResource(Resource currentResource) {
+        this.currentResource = currentResource;
+    }
 
+    public Response useService(ServiceCategory serviceCategory, String hotelId, String timeStr, String startDate, String startTime) {
+        int time = Integer.parseInt(timeStr);
+        if (currentResource == null || !currentResource.getHotelId().equals(hotelId) ||
+                !serviceCategory.timeValidation(startTime) || time > 4 || time < 1)
+            return Response.NOT_ALLOWED;
+
+        LocalDate dateService = LocalDate.parse(startDate);
+        LocalDateTime dateTimeService = LocalDateTime.of(dateService, LocalTime.parse(startTime));
+        if (isServiceByTheCategoryInThisDayExist(serviceCategory.getId(), dateTimeService))
+            return Response.NOT_ALLOWED;
+
+        Service newService = new Service(serviceCategory, dateTimeService, this, time);
+        services.add(newService);
+        transactions.add(new Transaction(newService.getCost(), dateTimeService, TransactionType.Service_Bill));
+        return Response.SUCCESS;
+    }
+
+    private boolean isServiceByTheCategoryInThisDayExist(String serviceCategoryId, LocalDateTime dateTimeService) {
         for (Service service : services) {
-            if (service.getCategory().getId().equals(serviceCategory.getId())) {
-                if (service.getStartDateTime().toLocalDate().isEqual(dateService)) {
-                    return "not-allowed";
+            if (service.getCategory().getId().equals(serviceCategoryId)) {
+                if (Duration.between(service.getStartDateTime(),
+                        dateTimeService).toHoursPart() <= 24) {
+                    return true;
                 }
             }
         }
-        services.add(new Service(serviceCategory, dateTimeService, this, time));
-        return "success";
+        return false;
     }
 
-    public void addTransaction(TransactionLog log) {
-        transactions.add(log);
+    public int calculateCostServices() {
+        int value = 0;
+        for (Service service : services)
+            value += service.getCost();
+        return value;
     }
 
-    public ArrayList<Service> getServices() {
-        return services;
+    public void addTransaction(Transaction transaction) {
+        transactions.add(transaction);
     }
 
-    public HashMap<Integer, Reserve> getReserves() {
-        return reserves;
+    public Response pay(int amount, String payDate, String payTime) {
+        if (amount <= 0) return Response.NOT_ALLOWED;
+        this.credit += amount;
+        transactions.add(new Transaction(amount, payDate, payTime, TransactionType.Pay));
+        return Response.SUCCESS;
+    }
+
+    public ArrayList<String> viewBalance() {
+        ArrayList<String> details = new ArrayList<>();
+        details.add("" + credit);
+        for (Transaction transaction : transactions) {
+            details.add(transaction.toString());
+        }
+        return details;
     }
 }
-

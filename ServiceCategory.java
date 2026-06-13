@@ -5,10 +5,10 @@ public class ServiceCategory {
     private String id;
     private String name;
     private String type;
+    private String hotelId;
     private int cost;
     private LocalTime startTime;
     private LocalTime endTime;
-    private String hotelId;
 
     public ServiceCategory(
             String id, String name, String type, int cost,
@@ -46,15 +46,15 @@ public class ServiceCategory {
         this.endTime = endTime;
     }
 
-    public boolean timeValidation(LocalTime time) {
+    public boolean timeValidation(String timeStr) {
+        LocalTime time = LocalTime.parse(timeStr);
         if (startTime.isBefore(endTime)) {
             return time.isAfter(startTime) && time.isBefore(endTime);
         } else {
-            if (time.isAfter(startTime)) {
+            if (time.isAfter(startTime))
                 return time.isBefore(LocalTime.parse("00:00"));
-            } else {
+            else
                 return time.isBefore(endTime);
-            }
         }
     }
 

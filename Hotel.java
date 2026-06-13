@@ -1,9 +1,10 @@
+import java.util.ArrayList;
 import java.util.HashMap;
 
 public class Hotel {
 
-    private HashMap<String, Room> rooms;
-    private HashMap<String, ServiceCategory> servicesCategoryList;
+    private HashMap<String, Resource> resources;
+    private HashMap<String, ServiceCategory> serviceCategories;
 
     private String id;
     private String name;
@@ -24,8 +25,12 @@ public class Hotel {
         this.address = address;
         this.value = 0;
 
-        rooms = new HashMap<String, Room>();
-        servicesCategoryList = new HashMap<String, ServiceCategory>();
+        resources = new HashMap<>();
+        serviceCategories = new HashMap<>();
+    }
+
+    public String getName() {
+        return name;
     }
 
     public void setValue(int value) {
@@ -36,72 +41,39 @@ public class Hotel {
         return value;
     }
 
-    public String addRoom(Room room) {
-        if (isRoomExist(room)) return "duplicate-id";
-        rooms.put(room.getId(), room);
-        return "success";
-    }
-
-    public boolean isRoomExist(Room room) {
-        return rooms.get(room.getId()) != null;
-    }
-
-    public boolean isRoomExist(String id) {
-        return rooms.get(id) != null;
-    }
-
-    public Room getRoom(String id) {
-        return rooms.get(id);
-    }
-
-    public String removeRoom(String id) {
-        Room room = rooms.get(id);
-        if (room == null) return "not-found";
-        if (room.isReserved()) return "not-allowed";
-
-        rooms.remove(id);
-        return "success";
-    }
-
-    public String addService(ServiceCategory serviceCategory) {
-        if (isServiceExist(serviceCategory)) return "duplicate-id";
-        servicesCategoryList.put(serviceCategory.getId(), serviceCategory);
-        return "success";
-    }
-
-    public boolean isServiceExist(ServiceCategory serviceCategory) {
-        return servicesCategoryList.get(serviceCategory.getId()) != null;
-    }
-
-    public boolean isServiceExist(String id) {
-        return servicesCategoryList.get(id) != null;
-    }
-
-    public ServiceCategory getServiceCategory(String id) {
-        return this.servicesCategoryList.get(id);
-    }
-
-    public String removeService(String id) {
-        ServiceCategory serviceCategory = servicesCategoryList.get(id);
-        if (serviceCategory == null) return "not-found";
-
-        servicesCategoryList.remove(id);
-        return "success";
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public HashMap<String, Room> getRooms() {
-        return rooms;
-    }
-
     public String getId() {
         return id;
     }
 
-    public HashMap<String, ServiceCategory> getAllServicesCategory() {
-        return servicesCategoryList;
+    public Resource getResource(String resourceId) {
+        return resources.get(resourceId);
+    }
+
+    public void removeResource(String resourceId) {
+        resources.remove(resourceId);
+    }
+
+    public void addResource(Resource resource) {
+        resources.put(resource.getId(), resource);
+    }
+
+    public ServiceCategory getServiceCategory(String serviceId) {
+        return serviceCategories.get(serviceId);
+    }
+
+    public void removeServiceCategory(String serviceId) {
+        serviceCategories.remove(serviceId);
+    }
+
+    public void addServiceCategory(ServiceCategory serviceCategory) {
+        serviceCategories.put(serviceCategory.getId(), serviceCategory);
+    }
+
+    public HashMap<String, Resource> getResources() {
+        return resources;
+    }
+
+    public HashMap<String, ServiceCategory> getServiceCategories() {
+        return serviceCategories;
     }
 }

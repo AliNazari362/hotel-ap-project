@@ -1,107 +1,122 @@
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-public class Manager {
+public class Manager extends Staff {
 
-    private Staff manager;
-
-    public String isManager(
-            String staffId, String pass, HashMap<String, Staff> staffs, Hotel hotel) {
-        manager = staffs.get(staffId);
-        if (manager == null)
-            return "not-found";
-        if (!manager.getType().equals("manager") || !manager.getHotelId().equals(hotel.getId()))
-            return "permission-denied";
-        if (!manager.verifyPass(pass))
-            return "invalid-pass";
-
-        return "true";
+    public Manager(
+            String staffId, String pass, String firstName, String lastName,
+            String nationalCode, String birthYear, String address, Hotel hotel) {
+        super(staffId, pass, firstName, lastName, nationalCode, birthYear, address, hotel, UserType.MANAGER);
     }
 
-    public String addRoom(String[] parts, Hotel hotel) {
-        Room room = new Room(
-                parts[2], parts[3], parts[6],
-                Integer.parseInt(parts[4]), Integer.parseInt(parts[5]), parts[7]);
-        return hotel.addRoom(room);
+    public Response addResource(
+            String resourceId, String showingName,
+            int maxCapacity, int value, Category category, String type) {
+        Hotel hotel = getHotel();
+        if (hotel.getResource(resourceId) != null) return Response.DUPLICATE_ID;
+
+        ResourceType resourceType = ResourceType.valueOf(type.toUpperCase());
+        hotel.addResource(resourceType.create(resourceId, value, hotel.getId(),
+                category, resourceType, showingName, maxCapacity));
+        return Response.SUCCESS;
     }
 
-    public String editRoom(String[] parts, Hotel hotel) {
-        String id = parts[2];
-        if (!hotel.isRoomExist(id)) return "not-found";
-        Room room = hotel.getRoom(id);
+    public Response editResource(
+            String id, String showingName, String maxCapacity, String value, Category newCategory) {
+        Resource resource = getHotel().getResource(id);
+        if (resource == null) return Response.NOT_FOUND;
 
-        if (!parts[4].equals("-")) room.setIntId(parts[4]);
-        if (!parts[5].equals("-")) room.setMaxCapacity(Integer.parseInt(parts[5]));
-        if (!parts[6].equals("-")) room.setCost(Integer.parseInt(parts[6]));
-        if (!parts[7].equals("-")) room.setTypeId(parts[7]);
-        return "success";
+        if (!showingName.equals("-")) resource.setShowingName(showingName);
+        if (!maxCapacity.equals("-")) resource.setMaxCapacity(Integer.parseInt(maxCapacity));
+        if (!value.equals("-")) resource.setValue(Integer.parseInt(value));
+        if (newCategory != null) resource.setCategory(newCategory);
+
+        return Response.SUCCESS;
     }
 
-    public String removeRoom(String[] parts, Hotel hotel) {
-        return hotel.removeRoom(parts[2]);
+    public Response removeResource(String resourceId) {
+        Resource resource = getHotel().getResource(resourceId);
+        if (resource == null) return Response.NOT_FOUND;
+        if (!resource.deleteAllowed()) return Response.NOT_ALLOWED;
+        getHotel().removeResource(resourceId);
+        return Response.SUCCESS;
     }
 
-    public String addService(String[] parts, Hotel hotel) {
-        ServiceCategory serviceCategory = new ServiceCategory(
-                parts[2], parts[3], parts[4],
-                Integer.parseInt(parts[5]), LocalTime.parse(parts[6]), LocalTime.parse(parts[7]), parts[8]
-        );
-        return hotel.addService(serviceCategory);
+    public Response addServiceCategory(
+            String serviceId, String name, String type, String cost,
+            String startTime, String endTime) {
+        Hotel hotel = getHotel();
+        if (hotel.getServiceCategory(serviceId) != null) return Response.DUPLICATE_ID;
+        hotel.addServiceCategory(new ServiceCategory(
+                serviceId, name, type, Integer.parseInt(cost),
+                LocalTime.parse(startTime), LocalTime.parse(endTime), hotel.getId()));
+        return Response.SUCCESS;
     }
 
-    public String editService(String[] parts, Hotel hotel) {
-        String id = parts[2];
-        if (!hotel.isServiceExist(id)) return "not-found";
-        ServiceCategory serviceCategory = hotel.getServiceCategory(id);
+    public Response editServiceCategory(
+            String serviceId, String name, String type, String cost,
+            String startTime, String endTime) {
+        ServiceCategory serviceCategory = getHotel().getServiceCategory(serviceId);
+        if (serviceCategory == null) return Response.NOT_FOUND;
 
-        if (!parts[4].equals("-")) serviceCategory.setName(parts[4]);
-        if (!parts[5].equals("-")) serviceCategory.setType(parts[5]);
-        if (!parts[6].equals("-")) serviceCategory.setCost(Integer.parseInt(parts[6]));
-        if (!parts[7].equals("-")) serviceCategory.setStartTime(LocalTime.parse(parts[7]));
-        if (!parts[8].equals("-")) serviceCategory.setEndTime(LocalTime.parse(parts[8]));
-        return "success";
+        if (!name.equals("-")) serviceCategory.setName(name);
+        if (!type.equals("-")) serviceCategory.setType(type);
+        if (!cost.equals("-")) serviceCategory.setCost(Integer.parseInt(cost));
+        if (!startTime.equals("-")) serviceCategory.setStartTime(LocalTime.parse(startTime));
+        if (!endTime.equals("-")) serviceCategory.setEndTime(LocalTime.parse(endTime));
+        return Response.SUCCESS;
     }
 
-    public String removeService(String[] parts, Hotel hotel) {
-        return hotel.removeService(parts[2]);
+    public Response removeServiceCategory(String serviceId) {
+        Hotel hotel = getHotel();
+        if (hotel.getServiceCategory(serviceId) == null) return Response.NOT_FOUND;
+        hotel.removeServiceCategory(serviceId);
+        return Response.SUCCESS;
     }
 
-    public String hotelReport(Hotel hotel) {
-        int allRoomsCount = hotel.getRooms().size();
-        int allRoomsActiveCount = 0;
-        int allServicesCount = hotel.getAllServicesCategory().size();
+    public String hotelReport() {
+        Hotel hotel = getHotel();
+        HashMap<String, Resource> resources = hotel.getResources();
 
-        for (Room room : hotel.getRooms().values())
-            if (room.isReserved()) allRoomsActiveCount++;
+        int roomsCount = resources.values().stream().filter(resource ->
+                resource.getType() == ResourceType.STANDARD).toList().size();
+        int suitsCount = resources.values().stream().filter(resource ->
+                resource.getType() == ResourceType.SUITE).toList().size();
+        int timesharesCount = resources.values().stream().filter(resource ->
+                resource.getType() == ResourceType.TIMESHARE).toList().size();
+        int vipHallsCount = resources.values().stream().filter(resource ->
+                resource.getType() == ResourceType.VIP_HALL).toList().size();
 
-        int allRoomsEmptyCount = allRoomsCount - allRoomsActiveCount;
-
-        return allRoomsCount + " " + allRoomsActiveCount + " " + allRoomsEmptyCount + " " + allServicesCount;
+        return "Rooms: " + roomsCount + ", Suites: " + suitsCount +
+                ", Timeshares: " + timesharesCount + ", VIP Halls: " + vipHallsCount;
     }
 
-    public String categoryReport(String roomCategoryId, Hotel hotel) {
+    public String categoryReport(String categoryId) {
         int allWithSpecificCategory = 0;
         int allWithSpecificCategoryAndActive = 0;
-        for (Room room : hotel.getRooms().values()) {
-            if (room.getTypeId().equals(roomCategoryId)) {
+        for (Resource resource : getHotel().getResources().values()) {
+            if (resource.getCategory().getId().equals(categoryId)) {
                 allWithSpecificCategory++;
-                if (room.isReserved())
+                if ((resource instanceof Reservable reservable)
+                        && (reservable.isReserved()))
                     allWithSpecificCategoryAndActive++;
             }
         }
         return allWithSpecificCategory + " " + allWithSpecificCategoryAndActive;
     }
 
-    public ArrayList<Integer> reportOverdueCheckout(Hotel hotel, LocalDateTime overDateTime) {
-        ArrayList<Integer> reserveIds = new ArrayList<>();
-        for (Room room : hotel.getRooms().values()) {
-            for (Reserve reserve : room.getReserves().values()) {
-                if (reserve.isDone() && reserve.isActive()) {
-                    if (LocalDateTime.of(reserve.getEndDate(), reserve.getReserveTime()).isBefore(overDateTime))
-                        reserveIds.add(reserve.getReserveId());
+    public ArrayList<String> reportOverdueCheckout(LocalDateTime overDateTime) {
+        ArrayList<String> reserveIds = new ArrayList<>();
+        for (Resource resource : getHotel().getResources().values()) {
+            if (resource instanceof Reservable reservableResource) {
+                for (Reserve reserve : reservableResource.getReserves().values()) {
+                    if (reserve.isDone() && reserve.isActive()) {
+                        if (LocalDateTime.of(reserve.getEndDate(),
+                                reserve.getReserveTime()).isBefore(overDateTime))
+                            reserveIds.add(String.valueOf(reserve.getReserveId()));
+                    }
                 }
             }
         }

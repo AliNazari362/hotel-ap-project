@@ -13,6 +13,7 @@ obj/
 .tmp/
 temp/
 *.tmp
+.class
 
 # Logs
 *.log

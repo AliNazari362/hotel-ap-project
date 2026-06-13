@@ -2,16 +2,14 @@ import java.time.LocalDateTime;
 
 public class Service {
 
-    private ServiceCategory serviceCategory;
-    private int cost;
-    private LocalDateTime startDateTime;
+    private final ServiceCategory serviceCategory;
+    private final LocalDateTime startDateTime;
     private Guest guest;
     private int time;
     private boolean isUsed;
 
     public Service(ServiceCategory serviceCategory, LocalDateTime startDateTime, Guest guest, int time) {
         this.serviceCategory = serviceCategory;
-        this.cost = serviceCategory.getCost();
         this.startDateTime = startDateTime;
         this.guest = guest;
         this.time = time;
@@ -27,6 +25,6 @@ public class Service {
     }
 
     public int getCost() {
-        return cost * time;
+        return serviceCategory.getCost() * time;
     }
 }

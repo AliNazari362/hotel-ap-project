@@ -5,28 +5,27 @@ import java.time.LocalTime;
 
 public class Reserve {
 
-    private static int reserveCount = 1;
+    private static int reserveCount = 0;
     private int reserveId;
     private LocalDate startDate;
     private LocalDate endDate;
-    private LocalDate createdTime;
+    private LocalDate createdDate;
     private LocalTime reserveTime;
     private boolean isActive;
-    private Room reservedRoom;
+    private Reservable reservedResource;
     private boolean isDone;
     private Guest user;
 
     public Reserve(
-            Guest user, Room room,
+            Guest user, Reservable resource,
             LocalDate startDate, LocalDate endDate, LocalDate createdDate,
-            String startTime) {
-        this.reserveId = reserveCount;
-        reserveCount++;
+            String reserveTime) {
+        this.reserveId = ++reserveCount;
         this.startDate = startDate;
         this.endDate = endDate;
-        this.createdTime = createdDate;
-        this.reserveTime = LocalTime.parse(startTime);
-        this.reservedRoom = room;
+        this.createdDate = createdDate;
+        this.reserveTime = LocalTime.parse(reserveTime);
+        this.reservedResource = resource;
         this.user = user;
         this.isDone = false;
         this.isActive = true;
@@ -64,7 +63,7 @@ public class Reserve {
         LocalDateTime startDateTime = LocalDateTime.of(startDate, LocalTime.parse("12:00"));
         LocalDateTime cancelDateTime = LocalDateTime.of(LocalDate.parse(cancelDate), LocalTime.parse(cancelTime));
         long duration = Duration.between(cancelDateTime, startDateTime).toHours();
-        return duration < 48 ? reservedRoom.getCost() : 0;
+        return duration < 48 ? reservedResource.getValue() : 0;
     }
 
     public boolean dateEquals(LocalDate date) {
@@ -79,11 +78,18 @@ public class Reserve {
         return user;
     }
 
-    public Room getReservedRoom() {
-        return reservedRoom;
+    public Resource getReservedResource() {
+        return reservedResource;
     }
 
     public LocalTime getReserveTime() {
         return reserveTime;
+    }
+
+    public int calculateCost(String cancelDate, String cancelTime) {
+        LocalDateTime startDateTime = LocalDateTime.of(startDate, reserveTime);
+        LocalDateTime cancelDateTime = LocalDateTime.of(LocalDate.parse(cancelDate), LocalTime.parse(cancelTime));
+        long duration = Duration.between(cancelDateTime, startDateTime).toHours();
+        return duration < 48 ? reservedResource.calculateCancelCost() : 0;
     }
 }

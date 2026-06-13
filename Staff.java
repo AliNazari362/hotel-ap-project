@@ -1,135 +1,88 @@
 import java.time.*;
 import java.util.ArrayList;
-import java.util.HashMap;
 
-public class Staff {
+public class Staff extends Person {
 
-    private String staffId;
-    private String pass;
-    private String firstName;
-    private String lastName;
-    private String codeNumber;
     private String birthYear;
     private String address;
-    private String type;
-    private String hotelId;
+    private final Hotel hotel;
 
     public Staff(
             String staffId, String pass,
             String firstName, String lastName,
-            String codeNumber, String birthYear,
-            String address, String type, String hotelId) {
-        this.staffId = staffId;
-        this.pass = pass;
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.codeNumber = codeNumber;
+            String nationalCode, String birthYear,
+            String address, Hotel hotel) {
+        super(staffId, pass, firstName, lastName, nationalCode, UserType.RECEPTIONIST);
         this.birthYear = birthYear;
         this.address = address;
-        this.type = type;
-        this.hotelId = hotelId;
+        this.hotel = hotel;
     }
 
-    public String getType() {
-        return type;
-    }
-
-    public boolean verifyPass(String pass) {
-        return this.pass.equals(pass);
-    }
-
-    public String getStaffId() {
-        return staffId;
-    }
-
-    public void setPass(String pass) {
-        this.pass = pass;
-    }
-
-    public void setCodeNumber(String codeNumber) {
-        this.codeNumber = codeNumber;
-    }
-
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    public void setAddress(String address) {
+    public Staff(
+            String staffId, String pass,
+            String firstName, String lastName,
+            String nationalCode, String birthYear,
+            String address, Hotel hotel, UserType userType) {
+        super(staffId, pass, firstName, lastName, nationalCode, userType);
+        this.birthYear = birthYear;
         this.address = address;
+        this.hotel = hotel;
     }
 
     public void setBirthYear(String birthYear) {
         this.birthYear = birthYear;
     }
 
-    public ArrayList<String> searchGuest(String word, HashMap<String, Guest> guests) {
-        ArrayList<String> guestIds = new ArrayList<>();
-        word = word.toLowerCase();
-        for (Guest guest : guests.values()) {
-            if (guest.getName().toLowerCase().contains(word)) {
-                guestIds.add(guest.getUserId());
-            }
-        }
-
-        return guestIds;
+    public void setAddress(String address) {
+        this.address = address;
     }
 
-    public String checkIn(String[] parts, Hotel hotel) {
-        Room room = hotel.getRoom(parts[3]);
-        if (room == null) return "not-found";
+    public Hotel getHotel() {
+        return hotel;
+    }
 
-        int reserveId = Integer.parseInt(parts[4]);
-        Reserve reserve = room.getReserve(reserveId);
-        if (reserve == null) return "not-found";
+    public Response validateHotel(String hotelId) {
+        if (hotelId.equals(getHotel().getId())) return Response.DUPLICATE_ID;
+        else return Response.PERMISSION_DENIED;
+    }
+
+    public Response checkin(String resourceId, String reserveIdStr, String checkinDate, String checkinTime) {
+        Resource resource = hotel.getResource(resourceId);
+        if (!(resource instanceof Reservable reservable)) return Response.NOT_FOUND;
+
+        Reserve reserve = reservable.getReserve(Integer.parseInt(reserveIdStr));
+        if (reserve == null) return Response.NOT_FOUND;
 
         if (!reserve.isActive() || reserve.isDone() ||
-                !LocalDate.parse(parts[5]).isEqual(reserve.getStartDate()) ||
-                LocalTime.parse(parts[6]).isBefore(reserve.getReserveTime()))
-            return "not-allowed";
+                !LocalDate.parse(checkinDate).isEqual(reserve.getStartDate()) ||
+                LocalTime.parse(checkinTime).isBefore(reserve.getReserveTime()))
+            return Response.NOT_ALLOWED;
 
         reserve.setDone(true);
         reserve.setActive(true);
-        room.addReserve(reserve);
-        reserve.getUser().setCurrentRoom(room);
-        return "success";
+        reserve.getUser().setCurrentResource(reservable);
+        reservable.setReserved(true);
+        return Response.SUCCESS;
     }
 
-    public String checkout(String[] parts, Hotel hotel) {
-        Room room = hotel.getRoom(parts[3]);
-        if (room == null) return "not-found";
+    public String checkout(String resourceId, String reserveIdStr, String checkoutDate, String checkoutTime) {
+        Resource resource = hotel.getResource(resourceId);
+        if (!(resource instanceof Reservable reservableResource)) return "" + Response.NOT_FOUND;
 
-        Reserve reserve = room.getReserve(Integer.parseInt(parts[4]));
-        if (reserve == null) return "not-found";
-        if (!reserve.isDone()) return "not-allowed";
+        Reserve reserve = reservableResource.getReserve(Integer.parseInt(reserveIdStr));
+        if (reserve == null) return "" + Response.NOT_FOUND;
+        if (!reserve.isDone()) return "" + Response.NOT_ALLOWED;
         reserve.setActive(false);
 
         Guest user = reserve.getUser();
-        LocalDate endDate = reserve.getEndDate();
-        LocalDateTime checkoutTime = LocalDateTime.of(LocalDate.parse(parts[5]), LocalTime.parse(parts[6]));
-        Period durationInNormal = Period.between(reserve.getStartDate(), endDate);
-        LocalDateTime endDateTime = LocalDateTime.of(endDate, LocalTime.parse("12:00"));
-        Duration duration = Duration.between(endDateTime, checkoutTime);
-
-        int roomCost = room.getCost();
-        int cost = durationInNormal.getDays() * roomCost;
-        if (!checkoutTime.isBefore(endDateTime))
-            cost += duration.toHoursPart() >= 1 ? 1.5 * roomCost : 0;
-
-        for (Service service : user.getServices())
-            cost += service.getCost();
+        int cost = reservableResource.calculateCost(checkoutDate, checkoutTime, reserve);
+        cost += user.calculateCostServices();
 
         user.setCredit(user.getCredit() - cost);
         hotel.setValue(hotel.getValue() + cost);
-        user.addTransaction(new TransactionLog(cost, checkoutTime, "Check-out"));
+        reservableResource.setReserved(false);
 
-        return "" + (cost);
-    }
-
-    public String getHotelId() {
-        return hotelId;
+        user.addTransaction(new Transaction(cost, checkoutDate, checkoutTime, TransactionType.Checkout_Bill));
+        return "" + cost;
     }
 }
